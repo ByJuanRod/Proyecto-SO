@@ -1,0 +1,34 @@
+[Unit]
+Description=Servicio TCP Monitor Java - PUCMM ICC331 (10160495-Rodriguez)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tcpmon
+Group=tcpmon
+WorkingDirectory=/opt/tcp-monitor
+ExecStart=/usr/bin/java -Xms32m -Xmx128m -cp /opt/tcp-monitor TcpMonitorService /etc/tcp-monitor/config.properties
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Restart=always
+RestartSec=3
+
+# Limites de recursos (cgroups v2)
+MemoryMax=256M
+MemoryHigh=200M
+CPUQuota=50%
+
+# Hardening de Systemd
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/tcp-monitor
+PrivateTmp=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tcp-monitor
+
+[Install]
+WantedBy=multi-user.target
